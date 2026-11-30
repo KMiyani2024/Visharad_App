@@ -131,7 +131,7 @@ export const EXAM_PAPERS: ExamPaper[] = [
         number: 4,
         name: 'FAQs',
         examTitle: 'Final Exam – FAQ',
-        document: 'FAQ (English)',
+        document: 'FAQ (English and Gujarati)',
         type: 'Presentation-style Exam',
         section: 'Presentation',
         purpose:
@@ -141,6 +141,7 @@ export const EXAM_PAPERS: ExamPaper[] = [
         marks: { count: 2, unit: 'FAQ answers', each: 10 },
         files: [
             { lang: 'en', label: 'English', blob: 'FAQ_ENGLISH.pdf', format: 'pdf' },
+            { lang: 'gu', label: 'ગુજરાતી', blob: 'FAQ_Gujarati.pdf', format: 'pdf' },
         ],
     },
 ];

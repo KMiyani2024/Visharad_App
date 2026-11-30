@@ -6,6 +6,9 @@
  *
  * or from the command line: node scripts/booklets/parse-faq.mjs <file.pdf> [out.json]
  *
+ * Gujarati (lang 'gu'): the PDF's text layer is garbled, so each question is a run of `crop`
+ * blocks (page slices) instead of text; see parseGujarati.
+ *
  * One section per question ("question-N"). Text comes from pdfjs text items, so font
  * weight and indentation are available: wholly bold lines become sub-headings, "•", "o",
  * "▪" and "-" bullets become lists (one list block per bullet level), "1." lines become
@@ -392,12 +395,116 @@ function toBlocks(paras, notes) {
     return out;
 }
 
+/* ------------------------------------------------------------ Gujarati: page slices */
+
+const GU_DIGITS = '૦૧૨૩૪૫૬૭૮૯';
+const toWestern = (s) => s.replace(/[૦-૯]/g, (d) => String(GU_DIGITS.indexOf(d)));
+const GU_QUESTION = /^પ્રશ્ન\s*([૦-૯]+)/;
+const GU_PAD = 4; // PDF points above and below a slice
+const GU_PAD_X = 10; // beyond the text on either side; keeps the page border out
+
+/**
+ * The Gujarati FAQ PDF's text layer maps many letters to the wrong code points (મ → િ, ુ lost),
+ * so its text is never emitted. Each question is instead a run of `crop` blocks: slices of the
+ * original page images, from its "પ્રશ્ન N" line to the line before the next question. Only the
+ * "પ્રશ્ન N (શ્લોક M)" label is read from the text (those glyphs map correctly).
+ */
+async function parseGujarati({ file, paper, source }) {
+    const pages = await readItems(file);
+    const wide = { left: Infinity, right: -Infinity };
+    const rowsByPage = pages.map((pg) => {
+        // Group text items into rows by baseline.
+        const rows = [];
+        for (const it of [...pg.items].sort((a, b) => b.y - a.y || a.x - b.x)) {
+            if (isSpace(it.s)) continue;
+            const row = rows.find((r) => Math.abs(r.y - it.y) <= 2);
+            if (row) row.items.push(it);
+            else rows.push({ y: it.y, items: [it] });
+        }
+        return rows
+            .map((r) => {
+                r.items.sort((a, b) => a.x - b.x);
+                const size = Math.max(...r.items.map((i) => i.h || 10));
+                const text = r.items.map((i) => i.s).join('').replace(/\s+/g, ' ').trim();
+                return {
+                    page: pg.page,
+                    text,
+                    top: pg.height - (r.y + size) - GU_PAD,
+                    bottom: pg.height - (r.y - 0.35 * size) + GU_PAD,
+                    left: Math.min(...r.items.map((i) => i.x)),
+                    right: Math.max(...r.items.map((i) => i.x + i.w)),
+                    furniture: /^[\d૦-૯]{1,3}$/.test(text) && (r.y < 60 || r.y > pg.height - 60),
+                    pageHeight: pg.height,
+                };
+            })
+            .filter((r) => !r.furniture)
+            .sort((a, b) => a.top - b.top);
+    });
+
+    // Questions: every row starting "પ્રશ્ન N".
+    const flat = rowsByPage.flat();
+    const starts = flat.map((r, i) => (GU_QUESTION.test(r.text) ? i : -1)).filter((i) => i >= 0);
+    if (!starts.length) throw new Error('parse-faq: no "પ્રશ્ન N" lines found in the Gujarati PDF');
+
+    const used = new Set();
+    const sections = starts.map((start, k) => {
+        const end = k + 1 < starts.length ? starts[k + 1] : flat.length;
+        const rows = flat.slice(start, end);
+        const label = rows[0].text.match(GU_QUESTION);
+        const shlok = rows[0].text.match(/શ્લોક\s*([૦-૯]+(?:\s*[,–-]\s*[૦-૯]+)*)/);
+        const n = toWestern(label[1]);
+        const blocks = [];
+        for (const pg of [...new Set(rows.map((r) => r.page))]) {
+            const rs = rows.filter((r) => r.page === pg);
+            const pageRows = rowsByPage[pg - 1];
+            const first = rs[0];
+            const last = rs[rs.length - 1];
+            // Never reach into a neighbouring row of another question: stop halfway across the gap.
+            const above = pageRows.filter((r) => r.bottom - GU_PAD <= first.top + GU_PAD + 0.5 && !rs.includes(r)).pop();
+            const below = pageRows.find((r) => r.top + GU_PAD >= last.bottom - GU_PAD - 0.5 && !rs.includes(r));
+            let top = first.top;
+            let bottom = last.bottom;
+            if (above) top = Math.max(top, (above.bottom - GU_PAD + first.top + GU_PAD) / 2);
+            if (below) bottom = Math.min(bottom, (last.bottom - GU_PAD + below.top + GU_PAD) / 2);
+            for (const r of rs) {
+                wide.left = Math.min(wide.left, r.left);
+                wide.right = Math.max(wide.right, r.right);
+            }
+            used.add(pg);
+            blocks.push({ t: 'crop', page: pg, top: Math.max(0, Math.round(top * 10) / 10), bottom: Math.min(first.pageHeight, Math.round(bottom * 10) / 10) });
+        }
+        return {
+            id: `question-${n}`,
+            title: `પ્રશ્ન ${label[1]}`,
+            subtitle: shlok ? `શ્લોક ${shlok[1].replace(/\s+/g, '')}` : undefined,
+            blocks,
+        };
+    });
+    // One horizontal extent for the whole booklet, so every slice lines up.
+    for (const s of sections)
+        for (const b of s.blocks) {
+            b.left = Math.max(0, Math.round((wide.left - GU_PAD_X) * 10) / 10);
+            b.right = Math.round((wide.right + GU_PAD_X) * 10) / 10;
+        }
+
+    return {
+        version: 1,
+        paper: paper || 'faq',
+        lang: 'gu',
+        title: 'FAQs (Gujarati)',
+        source: source ?? path.basename(file),
+        generatedAt: new Date().toISOString(),
+        groups: [{ id: 'all', title: '', sections }],
+    };
+}
+
 /**
  * @param {{ file: string, lang?: 'en' | 'gu', paper?: string, source?: string }} opts
  * @returns {Promise<import('../../src/lib/booklet').Booklet & { _notes?: object }>}
  */
 export async function parse({ file, lang = 'en', paper = 'faq', source } = {}) {
     if (!file) throw new Error('parse-faq: file is required');
+    if (lang === 'gu') return parseGujarati({ file, paper, source });
     const pages = await readItems(file);
     const lines = buildLines(pages);
     const paras = buildParagraphs(lines);
@@ -451,7 +558,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
         console.error('usage: node scripts/booklets/parse-faq.mjs <file.pdf> [out.json]');
         process.exit(2);
     }
-    const booklet = await parse({ file, lang: 'en', paper: 'faq', source: path.basename(file) });
+    const lang = /gujarati|_gu\b/i.test(path.basename(file)) ? 'gu' : 'en';
+    const booklet = await parse({ file, lang, paper: 'faq', source: path.basename(file) });
     const json = JSON.stringify(booklet, null, 2) + '\n';
     if (outFile) {
         const { writeFile } = await import('node:fs/promises');
