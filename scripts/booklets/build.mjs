@@ -40,6 +40,7 @@ const BOOKLETS = [
         ],
     },
     { paper: 'faq', lang: 'en', blob: 'FAQ_ENGLISH.pdf' },
+    { paper: 'faq', lang: 'gu', blob: 'FAQ_Gujarati.pdf' },
 ];
 
 const BLOCK_TYPES = new Set(['h', 'p', 'list', 'quote', 'ref', 'html', 'crop']);

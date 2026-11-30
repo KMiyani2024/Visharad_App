@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Source booklet PDFs (content stays out of the repo)
+/pdf_source/
