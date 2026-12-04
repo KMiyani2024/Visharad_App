@@ -122,7 +122,7 @@ export const EXAM_PAPERS: ExamPaper[] = [
         assessed: "5 topic explanations, drawn from any of the 17 topics, in the student's own words supported by the scriptural references given.",
         marks: { count: 5, unit: 'topic explanations', each: 10 },
         files: [
-            { lang: 'en', label: 'English', blob: 'Copy of Vishay Prastuti 1-17.pdf', format: 'pdf' },
+            { lang: 'en', label: 'English', blob: 'Copy of Vishay prastuti_English.pdf', format: 'pdf' },
             { lang: 'gu', label: 'ગુજરાતી', blob: 'Copy of વિષયપ્રસ્તુતિ ૧-૧૭.pdf', format: 'pdf' },
         ],
     },
@@ -140,7 +140,7 @@ export const EXAM_PAPERS: ExamPaper[] = [
         assessed: "5 FAQ answers, in the student's own words supported by the scriptural references given.",
         marks: { count: 5, unit: 'FAQ answers', each: 10 },
         files: [
-            { lang: 'en', label: 'English', blob: 'FAQ_ENGLISH.pdf', format: 'pdf' },
+            { lang: 'en', label: 'English', blob: 'FAQ_English.pdf', format: 'pdf' },
             { lang: 'gu', label: 'ગુજરાતી', blob: 'FAQ_Gujarati.pdf', format: 'pdf' },
         ],
     },

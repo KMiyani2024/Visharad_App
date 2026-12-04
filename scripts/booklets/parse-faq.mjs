@@ -2,7 +2,7 @@
  * Final Exam FAQ booklet (PDF, Word-generated) → sectioned Booklet JSON.
  *
  *   import { parse } from './parse-faq.mjs';
- *   const booklet = await parse({ file, lang: 'en', paper: 'faq', source: 'FAQ_ENGLISH.pdf' });
+ *   const booklet = await parse({ file, lang: 'en', paper: 'faq', source: 'FAQ_English.pdf' });
  *
  * or from the command line: node scripts/booklets/parse-faq.mjs <file.pdf> [out.json]
  *
