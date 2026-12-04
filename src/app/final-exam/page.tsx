@@ -27,7 +27,7 @@ import { TopicChecklist } from '@/components/final-exam/TopicChecklist';
 
 export const metadata: Metadata = {
     title: 'Final Exam · Visharad Sahayak',
-    description: 'The Visharad Final Exam: four presentation-style papers, 100 marks — what to revise and how each paper is marked.',
+    description: 'The Visharad Final Exam: four presentation-style papers, 200 marks — what to revise and how each paper is marked.',
 };
 
 // Booklet links depend on FINAL_EXAM_SAS_URL, read at request time.

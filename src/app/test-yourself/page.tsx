@@ -49,7 +49,7 @@ export default async function TestYourselfPage() {
         </div>
         <div className="flex-1 min-w-0">
           <h2 className="text-lg font-display font-bold text-charcoal-900">Preparing for the Final Exam?</h2>
-          <p className="text-sm text-charcoal-600">Four papers, 100 marks — what to revise and how each paper is marked.</p>
+          <p className="text-sm text-charcoal-600">Four papers, 200 marks — what to revise and how each paper is marked.</p>
         </div>
         <ArrowRight size={20} className="shrink-0 text-saffron-600 group-hover:translate-x-1 transition-transform" />
       </Link>

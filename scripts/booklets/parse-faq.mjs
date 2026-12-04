@@ -169,6 +169,25 @@ function buildParagraphs(lines) {
     // A justified line stretched by more than the next line's first word would need ends in a
     // manual line break (Shift+Enter), not a wrap.
     const manualBreak = (a, b) => a.extra > firstWord(b) + 6;
+    // Line pitch: the commonest gap between consecutive lines on a page. A document set with
+    // extra space between paragraphs (e.g. double-spaced, with a larger paragraph gap) has many
+    // gaps well above it; there the gap alone marks a paragraph, since its justification is
+    // uneven (lines with diacritics often stop short of the measure).
+    const gaps = new Map();
+    let pairs = 0;
+    for (let i = 1; i < lines.length; i++) {
+        if (lines[i].page !== lines[i - 1].page) continue;
+        const g = Math.round(lines[i - 1].y - lines[i].y);
+        if (g <= 0) continue;
+        gaps.set(g, (gaps.get(g) ?? 0) + 1);
+        pairs++;
+    }
+    const pitch = [...gaps.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 0;
+    const wide = [...gaps.entries()].filter(([g]) => g > 1.25 * pitch).reduce((n, [, c]) => n + c, 0);
+    const sizes = new Map();
+    for (const l of lines) sizes.set(Math.round(l.size), (sizes.get(Math.round(l.size)) ?? 0) + 1);
+    const bodySize = [...sizes.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 12;
+    const spaced = pitch > 1.6 * bodySize && wide >= 0.05 * pairs;
 
     const paras = [];
     let cur = null;
@@ -182,6 +201,7 @@ function buildParagraphs(lines) {
         if (!fresh && l.devanagari) fresh = l.page !== prev.page;
         if (!fresh && !l.devanagari) {
             if (l.page !== prev.page) fresh = shortLine(prev, l);
+            else if (spaced) fresh = prev.y - l.y > 1.25 * pitch;
             else fresh = prev.y - l.y > 1.5 * Math.max(prev.size, l.size) || shortLine(prev, l);
             if (!fresh && cur.kind === 'heading' && !heading) {
                 // A bold run that wraps into regular text is a paragraph with a bold start;
