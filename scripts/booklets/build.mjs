@@ -25,7 +25,7 @@ const BOOKLETS = [
     { paper: 'mukhpath', lang: 'gu', blob: 'Satsang Diksha Visharad Selected Mukhpath_Gujarati.pdf' },
     { paper: 'shlok-explanations', lang: 'en', blob: 'Shloka Samjuti English.docx' },
     { paper: 'shlok-explanations', lang: 'gu', blob: 'Shloka Samjuti Gujarati.docx' },
-    { paper: 'subject-explanations', lang: 'en', blob: 'Copy of Vishay Prastuti 1-17.pdf' },
+    { paper: 'subject-explanations', lang: 'en', blob: 'Copy of Vishay prastuti_English.pdf' },
     {
         paper: 'subject-explanations',
         lang: 'gu',
@@ -39,7 +39,7 @@ const BOOKLETS = [
             ['મારંુ', 'મારું'], // topic 15
         ],
     },
-    { paper: 'faq', lang: 'en', blob: 'FAQ_ENGLISH.pdf' },
+    { paper: 'faq', lang: 'en', blob: 'FAQ_English.pdf' },
     { paper: 'faq', lang: 'gu', blob: 'FAQ_Gujarati.pdf' },
 ];
 

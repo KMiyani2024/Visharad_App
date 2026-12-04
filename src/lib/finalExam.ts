@@ -1,5 +1,5 @@
-// The Visharad Final Exam: four presentation-style papers, 100 marks (40 Mukhpath +
-// 60 Presentation). There is no written exam. Content from the Pathshala's
+// The Visharad Final Exam: four presentation-style papers, 200 marks (60 Mukhpath +
+// 140 Presentation). There is no written exam. Content from the Pathshala's
 // "Final Exam Revision Guide". The booklets live in Azure Blob storage
 // (storage account `examfinal`, container `documents`); see finalExamFiles.ts.
 
@@ -36,7 +36,7 @@ export type ExamPaper = {
     files: ExamFile[];
 };
 
-export const FINAL_EXAM_TOTAL = 100;
+export const FINAL_EXAM_TOTAL = 200;
 
 export const SUBJECT_TOPICS: string[] = [
     'Literal Meaning of Satsang and Its Importance',
@@ -84,7 +84,7 @@ export const EXAM_PAPERS: ExamPaper[] = [
         purpose: "Tests retention of the full year's memorised references (vachans) across all 4 units.",
         revise: 'Out of 300 references, 80 have been selected. Memorise all 80 in Gujarati: any of them can be asked in the exam.',
         assessed: 'Recitation of 20 vachans drawn from the booklet.',
-        marks: { count: 20, unit: 'vachans', each: 2 },
+        marks: { count: 20, unit: 'vachans', each: 3 },
         files: [
             { lang: 'en', label: 'English', blob: 'Satsang Diksha Visharad Selected Mukhpath_English.pdf', format: 'pdf' },
             { lang: 'gu', label: 'ગુજરાતી', blob: 'Satsang Diksha Visharad Selected Mukhpath_Gujarati.pdf', format: 'pdf' },
@@ -101,8 +101,8 @@ export const EXAM_PAPERS: ExamPaper[] = [
         scope: { selected: 51, of: 315, unit: 'shloks' },
         purpose: 'Tests understanding of each shlok by giving its meaning and doctrinal context, beyond rote recitation.',
         revise: '51 of the 315 shloks have been selected. For each one, revise its mukhpath reference and its “reinforce the principle” references.',
-        assessed: "Any 4 shlok explanations, given in the student's own words and supported by the scriptural references.",
-        marks: { count: 4, unit: 'shlok explanations', each: 5 },
+        assessed: "Any 10 shlok explanations, given in the student's own words and supported by the scriptural references.",
+        marks: { count: 10, unit: 'shlok explanations', each: 4 },
         files: [
             { lang: 'en', label: 'English', blob: 'Shloka Samjuti English.docx', format: 'docx' },
             { lang: 'gu', label: 'ગુજરાતી', blob: 'Shloka Samjuti Gujarati.docx', format: 'docx' },
@@ -119,10 +119,10 @@ export const EXAM_PAPERS: ExamPaper[] = [
         scope: { selected: 17, unit: 'topics' },
         purpose: 'Tests the ability to explain the fundamental topics of our upasana using references from the Satsang Diksha.',
         revise: 'All 17 topics (listed below).',
-        assessed: "2 topic explanations, drawn from any of the 17 topics, in the student's own words supported by the scriptural references given.",
-        marks: { count: 2, unit: 'topic explanations', each: 10 },
+        assessed: "5 topic explanations, drawn from any of the 17 topics, in the student's own words supported by the scriptural references given.",
+        marks: { count: 5, unit: 'topic explanations', each: 10 },
         files: [
-            { lang: 'en', label: 'English', blob: 'Copy of Vishay Prastuti 1-17.pdf', format: 'pdf' },
+            { lang: 'en', label: 'English', blob: 'Copy of Vishay prastuti_English.pdf', format: 'pdf' },
             { lang: 'gu', label: 'ગુજરાતી', blob: 'Copy of વિષયપ્રસ્તુતિ ૧-૧૭.pdf', format: 'pdf' },
         ],
     },
@@ -137,10 +137,10 @@ export const EXAM_PAPERS: ExamPaper[] = [
         purpose:
             'Strengthens understanding of our Satsang philosophy through questions and answers. The answers clarify common questions a Vidvan or Vidushi will face in life, and show clearly how BAPS is grounded in Sanatan values.',
         revise: 'Every Q&A pair in the FAQ booklet, each tied to the shlok it relates to.',
-        assessed: "2 FAQ answers, in the student's own words supported by the scriptural references given.",
-        marks: { count: 2, unit: 'FAQ answers', each: 10 },
+        assessed: "5 FAQ answers, in the student's own words supported by the scriptural references given.",
+        marks: { count: 5, unit: 'FAQ answers', each: 10 },
         files: [
-            { lang: 'en', label: 'English', blob: 'FAQ_ENGLISH.pdf', format: 'pdf' },
+            { lang: 'en', label: 'English', blob: 'FAQ_English.pdf', format: 'pdf' },
             { lang: 'gu', label: 'ગુજરાતી', blob: 'FAQ_Gujarati.pdf', format: 'pdf' },
         ],
     },
