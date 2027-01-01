@@ -20,22 +20,46 @@ jobs:
         with:
           node-version: '24.x'
 
-      - name: npm install, build, and test
+      # NEXT_PUBLIC_ values are baked in at build time, so the Azure app setting is not enough.
+      - name: Check audio configuration
+        env:
+          NEXT_PUBLIC_CONTAINER_SAS_URL: ${{ secrets.NEXT_PUBLIC_CONTAINER_SAS_URL }}
         run: |
-          npm install
-          npm run build --if-present
+          if [ -z "$NEXT_PUBLIC_CONTAINER_SAS_URL" ]; then
+            echo "::error::Add the NEXT_PUBLIC_CONTAINER_SAS_URL repository secret, or all audio will show as 'Coming soon'."
+            exit 1
+          fi
+
+      - name: Install, build, and test
+        env:
+          NEXT_PUBLIC_CONTAINER_SAS_URL: ${{ secrets.NEXT_PUBLIC_CONTAINER_SAS_URL }}
+        run: |
+          npm ci
+          npm run build
           npm run test --if-present
+
+      - name: Package the app
+        run: ./scripts/package-deploy.sh
+
+      - name: Check the packaged app starts
+        working-directory: deploy
+        run: |
+          PORT=8080 npm start &
+          for path in / /class/4/shlok/8 /class/1/quiz /test-yourself /final-exam; do
+            curl --fail --silent --show-error --output /dev/null \
+              --retry 15 --retry-delay 2 --retry-connrefused "http://localhost:8080$path"
+            echo "OK $path"
+          done
+
+      - name: Zip the package
+        working-directory: deploy
+        run: zip -qry ../release.zip .
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
         with:
           name: node-app
-          path: |
-            .
-            !node_modules
-            !.git
-            !.gitignore
-            !.github
+          path: release.zip
 
   deploy:
     runs-on: ubuntu-latest
@@ -53,5 +77,5 @@ jobs:
         with:
           app-name: 'visharad-app'
           slot-name: 'Production'
-          package: .
+          package: release.zip
           publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_50DE5EB9B2904976AC735D7DF4D429F0 }}

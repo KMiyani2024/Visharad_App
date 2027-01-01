@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Emit a self-contained server in .next/standalone (see scripts/package-deploy.sh)
+  output: "standalone",
+  outputFileTracingRoot: __dirname,
 };
 
 export default nextConfig;
