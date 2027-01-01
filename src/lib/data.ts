@@ -76,7 +76,8 @@ export async function getAllClassesMetadata() {
         return {
             filename: cls.file,
             label: cls.title, // Object now has .title
-            shloks: blocks.map(b => b.shlokNumber)
+            shloks: blocks.map(b => b.shlokNumber),
+            shlokCount: blocks.reduce((sum, b) => sum + b.shlokCount, 0)
         };
     }));
 

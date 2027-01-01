@@ -11,7 +11,7 @@ export default async function Home() {
     startLink = `/class/${firstClassId}/shlok/${firstShlokId}`;
   }
 
-  const totalShloks = classes.reduce((sum, c) => sum + c.shloks.length, 0);
+  const totalShloks = classes.reduce((sum, c) => sum + c.shlokCount, 0);
 
   return (
     <HomeHero
