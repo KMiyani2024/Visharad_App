@@ -42,3 +42,7 @@ next-env.d.ts
 
 # Source booklet PDFs (content stays out of the repo)
 /pdf_source/
+
+# Deployment package (scripts/package-deploy.sh)
+/deploy/
+/release.zip
