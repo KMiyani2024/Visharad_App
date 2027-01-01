@@ -8,6 +8,7 @@ export type RefItem = {
 
 export type ShlokBlock = {
     shlokNumber: number;
+    shlokCount: number; // Verses covered: 1, or more for ranges like "8-9"
     shlokSanskrit: string | null;
     shlokTransliteration: string | null;
 

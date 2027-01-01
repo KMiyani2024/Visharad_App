@@ -35,12 +35,16 @@ export function parseClassTxt(text: string): ShlokBlock[] {
 
         // 1. Detect Shlok Header
         // "Satsang Diksha Shlok <n>"
-        const shlokMatch = trimmed.match(/^Satsang Diksha Shlok\s*(\d+(?:-\d+)?)/i);
+        const shlokMatch = trimmed.match(/^Satsang Diksha Shlok\s*(\d+)(?:-(\d+))?/i);
         if (shlokMatch) {
             commitRef();
 
+            const firstShlok = parseInt(shlokMatch[1], 10);
+            const lastShlok = shlokMatch[2] ? parseInt(shlokMatch[2], 10) : firstShlok;
+
             currentBlock = {
-                shlokNumber: parseInt(shlokMatch[1], 10) || 0,
+                shlokNumber: firstShlok,
+                shlokCount: Math.max(1, lastShlok - firstShlok + 1),
                 shlokSanskrit: null,
                 shlokTransliteration: null,
                 shlokAudioUrl: null,
